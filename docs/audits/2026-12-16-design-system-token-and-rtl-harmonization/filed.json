@@ -37,7 +37,7 @@
     {
       "number": 196,
       "url": "https://github.com/raouf-b-dev/ecommerce-store-web/issues/196",
-      "title": "Align storefront token vocabulary and typography baseline with admin and Tijara",
+      "title": "Align storefront token vocabulary and typography baseline with admin dashboard",
       "milestone": "Stage 1: Semantic token compliance and token parity",
       "milestoneNumber": 1,
       "plannedBranch": "refactor/align-font-and-tokens",
