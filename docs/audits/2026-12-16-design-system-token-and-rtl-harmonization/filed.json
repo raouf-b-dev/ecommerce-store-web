@@ -6,7 +6,11 @@
     "url": "https://github.com/raouf-b-dev/ecommerce-store-web/issues/194",
     "title": "Epic: Semantic OKLCH primitives, font alignment, and RTL accessibility readiness"
   },
-  "epicPr": null,
+  "epicPr": {
+    "number": 198,
+    "url": "https://github.com/raouf-b-dev/ecommerce-store-web/pull/198",
+    "isDraft": true
+  },
   "milestones": [
     {
       "number": 1,
