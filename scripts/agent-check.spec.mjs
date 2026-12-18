@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { needsWebBuild, selectVitestCommands } from './agent-output.mjs';
+import { needsWebBuild, selectVitestCommands } from './agent-plan.mjs';
 
 describe('web planner', () => {
   it('runs related tests for a source file and not the architecture suite', () => {
