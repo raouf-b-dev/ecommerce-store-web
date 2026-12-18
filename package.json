@@ -32,13 +32,13 @@
     "assets:capture": "npm run assets:stills && npm run assets:walkthrough"
   },
   "engines": {
-    "node": ">=26.0.0",
+    "node": ">=24.0.0",
     "npm": ">=11.6.0"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": ">=26.0.0",
+      "version": ">=24.0.0",
       "onFail": "error"
     },
     "packageManager": {

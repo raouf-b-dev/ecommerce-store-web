@@ -66,7 +66,7 @@ Sign-in accounts for a local run: [platform README](https://github.com/raouf-b-d
 
 ## Quick start
 
-Requires Node.js LTS (see `.nvmrc`, currently 26) and npm 12.2.1, pinned through `devEngines.packageManager` in `package.json` because no Node release bundles npm 12 yet. Run `npm install -g npm@12.2.1` once; see [CONTRIBUTING](CONTRIBUTING.md#npm-version-policy).
+Requires Node.js 24 or newer (recommended: `.nvmrc`, currently 26) and npm 12.2.1, pinned through `devEngines.packageManager` in `package.json` because no Node release bundles npm 12 yet. Run `npm install -g npm@12.2.1` once; see [CONTRIBUTING](CONTRIBUTING.md#npm-version-policy).
 
 1. `npm ci`
 2. `npm run env:init` (copies `.env.example` to `.env.local`; create `.secrets` for later Playwright)
