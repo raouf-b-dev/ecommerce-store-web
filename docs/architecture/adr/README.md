@@ -60,5 +60,6 @@ If a decision changes or is extended:
 | [ADR-0007](ADR-0007-keep-session-alive-for-refresh-token-lifetime.md)       | Accepted   | Refresh missing or expiring in-memory access tokens for the refresh-cookie lifetime | 2026-09-07 | -          | -             |
 | [ADR-0008](ADR-0008-resource-404-via-app-router.md)                         | Superseded | Missing resource URLs use App Router `notFound()` before streaming                  | 2026-09-10 | -          | ADR-0009      |
 | [ADR-0009](ADR-0009-resource-soft-404-with-noindex.md)                      | Accepted   | Missing resource URLs are soft 404s (`200` + `noindex`) under Cache Components      | 2026-09-26 | ADR-0008   | -             |
+| [ADR-0010](ADR-0010-node-runtime-floor.md)                                  | Accepted   | Node floor `>=24.0.0` (`engines`, `devEngines`); `.nvmrc` is the recommended LTS    | 2026-12-18 | -          | -             |
 
 Cross-link API ADRs when relevant; do not duplicate backend decision records here.
