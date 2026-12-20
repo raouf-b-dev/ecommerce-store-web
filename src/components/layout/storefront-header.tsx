@@ -26,7 +26,7 @@ export function StorefrontHeader({ variant = 'shop' }: StorefrontHeaderProps) {
             <ShopMark className="size-7" />
             {shop.name}
           </Link>
-          {showNav ? <StorefrontNav className="ml-4 hidden lg:block" /> : null}
+          {showNav ? <StorefrontNav className="ms-4 hidden lg:block" /> : null}
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {showNav ? (
