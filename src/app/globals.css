@@ -2,7 +2,7 @@
  * Brand surfaces: a future brand changes only the color variables in :root and
  * .dark below, the shop module (src/lib/shop.ts), and the favicon (src/app/icon.svg).
  * Components read semantic tokens (primary, ring, tint-*) and never raw colors.
- * The admin dashboard mirrors the same accent as HSL channels in its own index.css.
+ * The admin dashboard uses the same OKLCH palette and token names in its own index.css.
  */
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -18,8 +18,10 @@
 }
 
 @theme inline {
+    --font-sans:
+        'Inter Variable', ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -37,6 +39,9 @@
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
+    --color-positive: var(--positive);
+    --color-negative: var(--negative);
+    --color-warning: var(--warning);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -87,6 +92,10 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
+    /* Status text; each keeps WCAG AA 4.5:1 on background, card, muted and its own 10% tint. */
+    --positive: oklch(0.44 0.08 165);
+    --negative: oklch(0.5 0.19 27);
+    --warning: oklch(0.47 0.1 70);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     /* Stronger ring for focus visibility against white surfaces. */
@@ -134,6 +143,9 @@
     --accent: oklch(0.269 0 0);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
+    --positive: oklch(0.84 0.07 165);
+    --negative: oklch(0.77 0.12 22);
+    --warning: oklch(0.84 0.1 75);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.82 0.1 165);
