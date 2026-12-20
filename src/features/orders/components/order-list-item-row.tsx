@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { StatusBadge } from '@/components/ui/status-badge';
+import { OrderStatusBadge } from '@/features/orders/components/order-status-badge';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { buildOrderDetailHref } from '@/features/orders/lib/order-list-filters';
 import type { OrderListItemResponseDto } from '@/features/orders/types';
@@ -18,7 +18,7 @@ export function OrderListItemRow({ order }: OrderListItemRowProps) {
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium text-foreground">{order.orderNumber}</span>
-            <StatusBadge status={order.status} />
+            <OrderStatusBadge status={order.status} />
           </div>
           <p className="text-sm text-muted-foreground">
             {formatDateTime(order.createdAt)}

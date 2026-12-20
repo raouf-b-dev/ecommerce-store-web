@@ -1,51 +1,59 @@
 import * as React from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import { cn } from 'cn';
-import type { components } from '@/lib/api/generated/schema';
-import { ORDER_STATUS_LABELS } from '@/features/orders/lib/order-status';
 
-export type OrderStatus =
-  components['schemas']['OrderDetailResponseDto']['status'];
+/**
+ * Semantic tone of a status pill, backed by the shared tint and status tokens
+ * in globals.css. Features map their own statuses to a variant; this
+ * primitive knows no domain values.
+ */
+export type StatusBadgeVariant =
+  'neutral' | 'primary' | 'positive' | 'warning' | 'negative' | 'info';
 
 const statusBadgeVariants = cva(
-  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide transition-colors',
+  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide transition-colors',
   {
     variants: {
-      status: {
-        pending_payment:
-          'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/50',
-        confirmed:
-          'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/50',
-        processing:
-          'bg-blue-100 text-blue-900 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-300/60 dark:border-blue-700/50',
-        shipped:
-          'bg-cyan-100 text-cyan-900 dark:bg-cyan-950/60 dark:text-cyan-300 border border-cyan-300/60 dark:border-cyan-700/50',
-        delivered:
-          'bg-green-100 text-green-900 dark:bg-green-950/60 dark:text-green-300 border border-green-300/60 dark:border-green-700/50',
-        payment_failed:
-          'bg-rose-100 text-rose-900 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300/60 dark:border-rose-700/50',
-        cancelled:
-          'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border border-zinc-300/60 dark:border-zinc-700/50',
-        refunded:
-          'bg-purple-100 text-purple-900 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-300/60 dark:border-purple-700/50',
+      variant: {
+        neutral: 'border-border bg-secondary text-secondary-foreground',
+        primary: 'border-primary/30 bg-primary/10 text-primary',
+        positive: 'border-positive/30 bg-tint-1 text-tint-1-foreground',
+        warning: 'border-warning/30 bg-tint-2 text-tint-2-foreground',
+        negative: 'border-negative/30 bg-tint-4 text-tint-4-foreground',
+        info: 'border-tint-3-foreground/25 bg-tint-3 text-tint-3-foreground',
       },
     },
     defaultVariants: {
-      status: 'pending_payment',
+      variant: 'neutral',
     },
   },
 );
 
-export interface StatusBadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof statusBadgeVariants> {
-  status: OrderStatus;
+const DOT_CLASSES: Record<StatusBadgeVariant, string> = {
+  neutral: 'bg-muted-foreground',
+  primary: 'bg-primary',
+  positive: 'bg-positive',
+  warning: 'bg-warning',
+  negative: 'bg-negative',
+  info: 'bg-tint-3-foreground',
+};
+
+export interface StatusBadgeProps extends Omit<
+  React.HTMLAttributes<HTMLSpanElement>,
+  'children'
+> {
+  variant: StatusBadgeVariant;
+  label: React.ReactNode;
   showDot?: boolean;
+  /** Pulses the dot, for a state that is still in progress. */
+  pulse?: boolean;
 }
 
 export function StatusBadge({
-  status,
+  variant,
+  label,
   showDot = true,
+  pulse = false,
   className,
   ...props
 }: StatusBadgeProps) {
@@ -53,27 +61,21 @@ export function StatusBadge({
     <span
       role="status"
       data-slot="status-badge"
-      data-status={status}
-      className={cn(statusBadgeVariants({ status }), className)}
+      data-variant={variant}
+      className={cn(statusBadgeVariants({ variant }), className)}
       {...props}
     >
       {showDot && (
         <span
           className={cn(
             'size-1.5 rounded-full',
-            status === 'pending_payment' && 'bg-amber-500 animate-pulse',
-            status === 'confirmed' && 'bg-emerald-500',
-            status === 'processing' && 'bg-blue-500',
-            status === 'shipped' && 'bg-cyan-500',
-            status === 'delivered' && 'bg-green-500',
-            status === 'payment_failed' && 'bg-rose-500',
-            status === 'cancelled' && 'bg-zinc-400',
-            status === 'refunded' && 'bg-purple-500',
+            DOT_CLASSES[variant],
+            pulse && 'animate-pulse',
           )}
           aria-hidden="true"
         />
       )}
-      {ORDER_STATUS_LABELS[status] ?? status}
+      {label}
     </span>
   );
 }
