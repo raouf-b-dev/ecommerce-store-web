@@ -1,5 +1,5 @@
 name: Setup Node and install
-description: Setup Node from .nvmrc, install the npm pinned in package.json devEngines, restore the npm cache, and run npm ci.
+description: Setup Node from .nvmrc, install the npm pinned in package.json devEngines, restore the npm cache, and run npm ci without its audit (dependency-audit.yml runs that).
 
 runs:
   using: composite
@@ -32,4 +32,4 @@ runs:
 
     - name: Install dependencies
       shell: bash
-      run: npm ci
+      run: npm ci --no-audit --no-fund --prefer-offline
