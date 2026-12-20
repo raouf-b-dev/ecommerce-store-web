@@ -52,8 +52,8 @@ export function MobileNav() {
           <Menu className="h-5 w-5" aria-hidden="true" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[280px] gap-0 p-0">
-        <SheetHeader className="border-b px-4 py-4 pr-12 text-left">
+      <SheetContent side="start" className="w-[280px] gap-0 p-0">
+        <SheetHeader className="border-b px-4 py-4 pe-12 text-start">
           <SheetTitle>Navigation menu</SheetTitle>
           <SheetDescription className="sr-only">
             Storefront sections, cart, account, and appearance
@@ -65,12 +65,12 @@ export function MobileNav() {
           <nav aria-label="Cart and account" className="space-y-1">
             <Link href="/cart" onClick={close} className={drawerLinkClassName}>
               <ShoppingCart
-                className="mr-2 size-4 shrink-0"
+                className="me-2 size-4 shrink-0"
                 aria-hidden="true"
               />
               <span>Cart</span>
               {cartCount > 0 ? (
-                <span className="ml-auto text-xs text-muted-foreground tabular-nums">
+                <span className="ms-auto text-xs text-muted-foreground tabular-nums">
                   {cartCount > 99 ? '99+' : cartCount}
                 </span>
               ) : null}
@@ -108,7 +108,7 @@ export function MobileNav() {
                   }}
                   className={cn(
                     drawerLinkClassName,
-                    'text-left text-destructive hover:text-destructive',
+                    'text-start text-destructive hover:text-destructive',
                   )}
                 >
                   Sign out

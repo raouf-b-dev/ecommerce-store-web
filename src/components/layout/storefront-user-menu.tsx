@@ -66,7 +66,7 @@ export function StorefrontUserMenu({ onNavigate }: StorefrontUserMenuProps) {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="group flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border/80 bg-background/80 py-1.5 pl-1.5 pr-3 shadow-xs transition-all hover:border-border hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="group flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border/80 bg-background/80 py-1.5 ps-1.5 pe-3 shadow-xs transition-all hover:border-border hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <span className="sr-only">User account menu for {email}</span>
             <span
