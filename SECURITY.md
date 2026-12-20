@@ -25,6 +25,7 @@ Security baseline for this frontend. The API remains the authority for authn/aut
 ## Dependencies and supply chain
 
 - Keep dependencies updated. CI runs `npm audit --omit=dev --audit-level=high` on every PR (`audit` job in `.github/workflows/ci.yml`).
+- CodeQL scans the TypeScript sources and the workflows on pushes and PRs into `master` and `develop`, and weekly ([`.github/workflows/codeql.yml`](.github/workflows/codeql.yml)). Findings show under Security > Code scanning; no required check depends on it.
 - Prefer generating the API client from OpenAPI over hand-rolled HTTP that can drift and skip validation.
 
 ## Reporting a vulnerability
