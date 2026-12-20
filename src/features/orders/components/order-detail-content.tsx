@@ -5,7 +5,7 @@ import {
   QueryListRegion,
   QueryStateAlert,
 } from '@/components/feedback/query-state';
-import { StatusBadge } from '@/components/ui/status-badge';
+import { OrderStatusBadge } from '@/features/orders/components/order-status-badge';
 import { AccountNav } from '@/components/layout/account-nav';
 import { OrderCancelAction } from '@/features/orders/components/order-cancel-action';
 import { OrderDetailItems } from '@/features/orders/components/order-detail-items';
@@ -96,7 +96,7 @@ export function OrderDetailContent({ orderId }: OrderDetailContentProps) {
                     <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                       {order.orderNumber}
                     </h1>
-                    <StatusBadge status={order.status} />
+                    <OrderStatusBadge status={order.status} />
                   </div>
                   <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
                     <div>
