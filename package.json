@@ -32,13 +32,13 @@
     "assets:capture": "npm run assets:stills && npm run assets:walkthrough"
   },
   "engines": {
-    "node": ">=26.0.0",
+    "node": ">=24.0.0",
     "npm": ">=11.6.0"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": ">=26.0.0",
+      "version": ">=24.0.0",
       "onFail": "error"
     },
     "packageManager": {
@@ -86,6 +86,7 @@
     "@babel/core": "^8.1.2",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.65.1",
+    "@raouf-b-dev/agent-kit": "github:raouf-b-dev/agent-kit#v0.1.1",
     "@rolldown/plugin-babel": "^0.3.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",

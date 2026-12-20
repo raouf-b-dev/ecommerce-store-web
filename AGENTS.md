@@ -1,12 +1,12 @@
 # ecommerce-store-web
 
-Customer storefront for `ecommerce-store-api`. Next.js 16 App Router (Cache Components, React Compiler, typed routes), React 19, TypeScript (strict), TanStack Query, React Hook Form + Zod, Tailwind v4 + shadcn/ui, `openapi-fetch`. Vitest + Testing Library, Playwright. Node.js LTS (see `.nvmrc`, currently 26). npm is pinned to 12.2.1 through `devEngines.packageManager` in `package.json` (no Node release bundles npm 12 yet; CI and the Dockerfile install it from there). Do not add a top-level `packageManager` field. New dependency install scripts need `allowScripts` (`npm install-scripts approve`).
+Customer storefront for `ecommerce-store-api`. Next.js 16 App Router (Cache Components, React Compiler, typed routes), React 19, TypeScript (strict), TanStack Query, React Hook Form + Zod, Tailwind v4 + shadcn/ui, `openapi-fetch`. Vitest + Testing Library, Playwright. Node.js 24 or newer (recommended: `.nvmrc`, currently 26). npm is pinned to 12.2.1 through `devEngines.packageManager` in `package.json` (no Node release bundles npm 12 yet; CI and the Dockerfile install it from there). Do not add a top-level `packageManager` field. New dependency install scripts need `allowScripts` (`npm install-scripts approve`).
 
-## Checks
+## Verify
 
 `npm run verify` is the pre-PR command in your terminal (lint, typecheck, unit tests). Do not run it in this chat. Do not run a production build or `test:e2e` here either. The log stays in the transcript and every later step re-reads it. After routes, layouts, metadata, caching, or `next.config.ts`, the user runs `NEXT_PUBLIC_STOREFRONT_ORIGIN=https://storefront.test npm run build` (a production build rejects a missing or localhost origin; CI uses this value).
 
-In this chat a passing command is one line. A failing command is the error block only. While iterating: `node scripts/agent-run.mjs -- npx vitest run <path> --reporter=minimal`. Once before you stop: `npm run check:agent`. It covers uncommitted files and commits on this branch since `develop`. A docs-only diff skips the suite. Playwright (`npm run test:e2e`) needs a seeded live API: run it only when the user asks, and only for RSC routes or the shopper journey.
+In this chat a passing command is one line. A failing command is the error block only. While iterating: `npx agent-run -- npx vitest run <path> --reporter=minimal`. Once before you stop: `npm run check:agent`. It covers uncommitted files and commits on this branch since `develop`. A docs-only diff skips the suite. Playwright (`npm run test:e2e`) needs a seeded live API: run it only when the user asks, and only for RSC routes or the shopper journey.
 
 `agent-check: ok` means those commands ran and passed. `agent-check: skipped` means nothing was proven (clean tree, or a wide diff). Do not run `npm test`, `npm run verify`, `test:e2e`, or a build directly.
 
