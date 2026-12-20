@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Error tracking with Sentry for server request errors (`onRequestError`), error boundary errors and unhandled browser errors, off unless `SENTRY_DSN` is set (or `NEXT_PUBLIC_SENTRY_DSN` at build time). Events carry the stack, route and path only, and the browser loads the SDK only when a DSN is set.
+
 ## [0.8.0] - 2026-11-03
 
 Works with ecommerce-store-api v0.14.0 or later. The generated client matches API v0.14.0.
