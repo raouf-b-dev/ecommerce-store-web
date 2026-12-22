@@ -24,7 +24,7 @@ Security baseline for this frontend. The API remains the authority for authn/aut
 
 ## Dependencies and supply chain
 
-- Keep dependencies updated. CI runs `npm audit --omit=dev --audit-level=high` on every PR (`audit` job in `.github/workflows/ci.yml`).
+- Keep dependencies updated. Dependency Review blocks pull requests that add or change a dependency with a high or critical advisory (`.github/workflows/ci.yml`). The full `npm audit --omit=dev --audit-level=high` runs weekly and on pull requests into `master` (`.github/workflows/dependency-audit.yml`).
 - Prefer generating the API client from OpenAPI over hand-rolled HTTP that can drift and skip validation.
 
 ## Reporting a vulnerability
