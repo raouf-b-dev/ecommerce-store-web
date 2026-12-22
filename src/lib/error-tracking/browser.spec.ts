@@ -1,3 +1,4 @@
+import { close, getGlobalScope, type Event } from '@sentry/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   readBrowserErrorTrackingSettings,
@@ -32,6 +33,25 @@ describe('browser error tracking', () => {
       dsn: 'https://runtime@example.invalid/1',
       environment: 'demo',
     });
+  });
+
+  it('reports a boundary error when the runtime config arrived after the first start', async () => {
+    const sent: Event[] = [];
+    getGlobalScope().addEventProcessor((event) => {
+      sent.push(event);
+      return null;
+    });
+    await expect(startBrowserErrorTracking()).resolves.toBe(false);
+
+    window.__STOREFRONT_CONFIG__ = {
+      sentryDsn: 'https://key@example.invalid/1',
+    };
+    await reportClientError(new Error('boom'), 'digest-1');
+
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]?.exception?.values?.[0]?.value).toBe('boom');
+    expect(sent[0]?.tags).toMatchObject({ 'next.digest': 'digest-1' });
+    await close(0);
   });
 
   it('falls back to the build DSN', () => {

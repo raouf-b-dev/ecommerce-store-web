@@ -35,7 +35,8 @@ export async function reportClientError(
   error: unknown,
   digest?: string,
 ): Promise<void> {
-  if (readBrowserErrorTrackingSettings() === null) return;
+  // An error on the first render reaches its boundary before Providers starts tracking.
+  if (!(await startBrowserErrorTracking())) return;
   try {
     const { captureClientError } =
       await import('@/lib/error-tracking/browser-sdk');

@@ -48,7 +48,7 @@ Playwright runs four test projects defined in `playwright.config.ts`:
 
 ## Production status check
 
-`playwright.prod.config.ts` builds the storefront, serves it with `next start` on port 3199, and runs `product-production-status.spec.ts`. It checks the product soft 404 contract from [ADR-0009](../docs/architecture/adr/ADR-0009-resource-soft-404-with-noindex.md): missing IDs return `200` with `noindex` in the server `<head>`, and valid products stay indexable. Node-side MSW answers catalog requests, so no API is needed:
+`playwright.prod.config.ts` builds the storefront, serves it with `next start` on port 3199, and runs two specs. `product-production-status.spec.ts` checks the product soft 404 contract from [ADR-0009](../docs/architecture/adr/ADR-0009-resource-soft-404-with-noindex.md): missing IDs return `200` with `noindex` in the server `<head>`, and valid products stay indexable. `error-tracking-production.spec.ts` checks that an unhandled browser error reaches the tracker when the DSN is set at run time, as in the Docker image. Node-side MSW answers catalog requests, so no API is needed:
 
 ```bash
 npm run test:e2e:prod
