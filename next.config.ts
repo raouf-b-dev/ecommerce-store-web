@@ -20,7 +20,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   reactCompiler: true,
   typedRoutes: true,
-  serverExternalPackages: ['msw'],
+  // @sentry/node loads only when SENTRY_DSN is set (src/instrumentation.ts).
+  serverExternalPackages: ['msw', '@sentry/node'],
   // msw 3 `exports['./browser']` is `{ node: null, types, default }`, which
   // Turbopack fails to resolve for the mock worker (src/lib/mock/browser.ts).
   // Point it at the file msw ships. Drop this once Turbopack/msw resolve it.

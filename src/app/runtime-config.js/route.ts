@@ -1,5 +1,6 @@
 import { connection } from 'next/server';
 import { getPublicApiBaseUrl } from '@/lib/api/api-base-url';
+import { readErrorTrackingSettings } from '@/lib/error-tracking/settings';
 
 /**
  * Runtime browser config, read per request so one image can serve any API
@@ -7,7 +8,24 @@ import { getPublicApiBaseUrl } from '@/lib/api/api-base-url';
  */
 export async function GET(): Promise<Response> {
   await connection();
-  const config = { apiBaseUrl: getPublicApiBaseUrl() };
+  const errorTracking = readErrorTrackingSettings({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.SENTRY_ENVIRONMENT,
+    release: process.env.SENTRY_RELEASE,
+    fallbackEnvironment: process.env.NODE_ENV,
+  });
+  const config = {
+    apiBaseUrl: getPublicApiBaseUrl(),
+    ...(errorTracking === null
+      ? {}
+      : {
+          sentryDsn: errorTracking.dsn,
+          sentryEnvironment: errorTracking.environment,
+          ...(errorTracking.release === undefined
+            ? {}
+            : { sentryRelease: errorTracking.release }),
+        }),
+  };
 
   return new Response(
     `window.__STOREFRONT_CONFIG__ = ${JSON.stringify(config)};\n`,

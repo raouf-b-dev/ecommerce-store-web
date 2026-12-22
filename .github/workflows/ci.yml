@@ -1,112 +1,136 @@
 name: CI
 
+# Cost-bounded CI. One Verify job runs lint, typecheck, unit tests and the
+# production build in order, so setup runs once and an early failure skips the
+# rest. Docs-only PRs only run the ASCII prose lint inside Verify (no install),
+# so every job still reports and required checks never wait. Production Status
+# E2E, Playwright E2E and Docker Validate run on release PRs into master and on
+# demand; Production Status E2E and Docker Validate also run when a PR changes
+# the image or production build inputs. The full npm audit lives in
+# dependency-audit.yml.
+
 on:
-  push:
-    branches:
-      - master
-      - develop
-    tags: ['v*.*.*']
   pull_request:
+    branches: [master, main, develop, 'epic/**']
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [master]
+    tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
       api_ref:
         description: ecommerce-store-api branch or tag that Playwright E2E runs against
         required: false
         default: master
+      run_e2e_prod:
+        description: 'Production Status E2E'
+        type: boolean
+        default: false
+      run_e2e:
+        description: 'Playwright E2E (seeded API)'
+        type: boolean
+        default: false
+      run_docker_validate:
+        description: 'Docker Validate'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: Code Quality
-    runs-on: ubuntu-latest
+  verify:
+    name: Verify
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+      docker: ${{ steps.changes.outputs.docker }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The PR merge commit plus its parents, to list the files it changes.
+          fetch-depth: 2
+
+      # code=false only for docs-only PRs (see the action for the rule).
+      - name: Classify changes
+        id: changes
+        uses: ./.github/actions/classify-changes
+
+      # Docs-only PRs: the ASCII prose lint has no dependencies, so no install.
+      - name: Setup Node (docs only)
+        if: steps.changes.outputs.code == 'false'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Lint ASCII prose (docs only)
+        if: steps.changes.outputs.code == 'false'
+        run: node scripts/lint-ascii-prose.cjs
 
       - name: Setup Node and install
+        if: steps.changes.outputs.code == 'true'
         uses: ./.github/actions/setup-node-ci
 
-      - name: Run ESLint
+      # Each step below runs only when every earlier step passed.
+      - name: Run ESLint and ASCII prose lint
+        if: steps.changes.outputs.code == 'true'
         run: npm run lint
 
-  typecheck:
-    name: Type Check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Node and install
-        uses: ./.github/actions/setup-node-ci
-
       - name: Run TypeScript typecheck
+        if: steps.changes.outputs.code == 'true'
         run: npm run typecheck
         env:
           NEXT_PUBLIC_API_BASE_URL: https://api.test
 
-  unit-tests:
-    name: Unit Tests
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Node and install
-        uses: ./.github/actions/setup-node-ci
-
       - name: Run unit tests
+        if: steps.changes.outputs.code == 'true'
         run: npm run test
 
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Node and install
-        uses: ./.github/actions/setup-node-ci
-
       - name: Run build
+        if: steps.changes.outputs.code == 'true'
         run: npm run build
         env:
           NEXT_PUBLIC_API_BASE_URL: https://api.test
           NEXT_PUBLIC_STOREFRONT_ORIGIN: https://storefront.test
 
-  audit:
-    name: Dependency Audit
-    runs-on: ubuntu-latest
+  # Fails only on vulnerable dependencies this PR adds or changes. The full
+  # production audit runs in dependency-audit.yml.
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    needs: [verify]
+    if: github.event_name == 'pull_request' && needs.verify.outputs.code == 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Setup Node and install
-        uses: ./.github/actions/setup-node-ci
-
-      - name: Dependency audit (high/critical)
-        run: npm audit --omit=dev --audit-level=high
+      - name: Dependency Review
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        with:
+          fail-on-severity: high
 
   e2e-prod:
     name: Production Status E2E
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
-    needs: [build]
+    needs: [verify]
+    if: >
+      (github.event_name == 'pull_request' && needs.verify.outputs.code == 'true' &&
+       (needs.verify.outputs.docker == 'true' || github.base_ref == 'master')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_e2e_prod)
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -128,17 +152,17 @@ jobs:
       - name: Run production status check
         run: npm run test:e2e:prod
 
-  # Full shopper suite against a real API, required on release paths into master.
+  # Full shopper suite against a real API, required on release PRs into master.
   # Demo seed passwords come from .secrets.example; optional GH secrets override.
   e2e:
     name: Playwright E2E
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.base_ref == 'master') ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/master')
-    needs: [build]
+    needs: [verify]
+    if: >
+      (github.event_name == 'workflow_dispatch' && inputs.run_e2e) ||
+      (github.event_name == 'pull_request' && github.base_ref == 'master' &&
+       needs.verify.outputs.code == 'true')
     env:
       API_REF: ${{ inputs.api_ref || 'master' }}
       API_LOG: ${{ github.workspace }}/e2e-artifacts/api.log
@@ -261,22 +285,31 @@ jobs:
 
   ci:
     name: CI Status Check
-    runs-on: ubuntu-latest
-    needs: [lint, typecheck, unit-tests, build, audit, e2e-prod, e2e]
-    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    needs: [verify, dependency-review, e2e-prod, e2e, docker-validate]
+    # always() so a failed or skipped need still reports; drafts skip it, and
+    # ready_for_review starts a fresh run.
+    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     steps:
       - name: Check all jobs status
+        env:
+          CODE: ${{ needs.verify.outputs.code }}
         run: |
-          # Playwright E2E must actually pass on PRs into master and pushes to master;
-          # elsewhere it is skipped and only a failure counts.
-          e2e_required=false
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ "$GITHUB_BASE_REF" = "master" ]; then
-            e2e_required=true
+          # Release PRs into master that change code must pass every job.
+          # Pushes must pass Verify before docker-publish. Other PRs and manual
+          # runs only fail on failure/cancelled (docs-only PRs and unselected
+          # suites skip by design).
+          release=false
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ "$GITHUB_BASE_REF" = "master" ] && [ "$CODE" = "true" ]; then
+            release=true
           fi
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/master" ]; then
-            e2e_required=true
+          verify_required=$release
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            verify_required=true
           fi
-          echo "event: $GITHUB_EVENT_NAME ($GITHUB_REF), e2e required: $e2e_required"
+
+          echo "event: $GITHUB_EVENT_NAME ($GITHUB_REF), release: $release"
 
           failed=false
           check() {
@@ -291,13 +324,11 @@ jobs:
             fi
           }
 
-          check lint "${{ needs.lint.result }}" false
-          check typecheck "${{ needs.typecheck.result }}" false
-          check unit-tests "${{ needs.unit-tests.result }}" false
-          check build "${{ needs.build.result }}" false
-          check audit "${{ needs.audit.result }}" false
-          check e2e-prod "${{ needs.e2e-prod.result }}" false
-          check e2e "${{ needs.e2e.result }}" "$e2e_required"
+          check verify "${{ needs.verify.result }}" "$verify_required"
+          check dependency-review "${{ needs.dependency-review.result }}" "$release"
+          check e2e-prod "${{ needs.e2e-prod.result }}" "$release"
+          check e2e "${{ needs.e2e.result }}" "$release"
+          check docker-validate "${{ needs.docker-validate.result }}" "$release"
 
           if [ "$failed" = true ]; then
             echo "One or more required jobs did not pass."
@@ -309,13 +340,17 @@ jobs:
   # Docker jobs mirror ecommerce-store-api. The image is the local demo build:
   # next build inlines the NEXT_PUBLIC_* origins below, and API_BASE_URL /
   # API_INTERNAL_BASE_URL override the API origin at run time.
+  # Runs alongside the suites when a PR changes the image or production build
+  # inputs, on release PRs into master, and on demand with run_docker_validate.
   docker-validate:
     name: Docker Validate
-    runs-on: ubuntu-latest
-    needs: [ci]
-    # ci runs with always(), so the implicit success() check would skip this job;
-    # gate on ci's result instead.
-    if: ${{ !cancelled() && needs.ci.result == 'success' && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    needs: [verify]
+    if: >
+      (github.event_name == 'pull_request' && needs.verify.outputs.code == 'true' &&
+       (needs.verify.outputs.docker == 'true' || github.base_ref == 'master')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_docker_validate)
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -357,7 +392,8 @@ jobs:
 
   docker-publish:
     name: Docker Publish
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
     needs: [ci]
     if: ${{ !cancelled() && needs.ci.result == 'success' && github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')) }}
     permissions:
