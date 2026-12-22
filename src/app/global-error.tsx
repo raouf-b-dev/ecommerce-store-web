@@ -1,11 +1,19 @@
 'use client';
 
+import { useEffect } from 'react';
+import { reportClientError } from '@/lib/error-tracking/browser';
+
 export default function GlobalError({
+  error,
   retry,
 }: {
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  useEffect(() => {
+    void reportClientError(error, error.digest);
+  }, [error]);
+
   return (
     <html lang="en">
       <body>

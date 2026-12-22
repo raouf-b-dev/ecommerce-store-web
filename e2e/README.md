@@ -48,7 +48,7 @@ Playwright runs four test projects defined in `playwright.config.ts`:
 
 ## Production status check
 
-`playwright.prod.config.ts` builds the storefront, serves it with `next start` on port 3199, and runs `product-production-status.spec.ts`. It checks the product soft 404 contract from [ADR-0009](../docs/architecture/adr/ADR-0009-resource-soft-404-with-noindex.md): missing IDs return `200` with `noindex` in the server `<head>`, and valid products stay indexable. Node-side MSW answers catalog requests, so no API is needed:
+`playwright.prod.config.ts` builds the storefront, serves it with `next start` on port 3199, and runs two specs. `product-production-status.spec.ts` checks the product soft 404 contract from [ADR-0009](../docs/architecture/adr/ADR-0009-resource-soft-404-with-noindex.md): missing IDs return `200` with `noindex` in the server `<head>`, and valid products stay indexable. `error-tracking-production.spec.ts` checks that an unhandled browser error reaches the tracker when the DSN is set at run time, as in the Docker image. Node-side MSW answers catalog requests, so no API is needed:
 
 ```bash
 npm run test:e2e:prod
@@ -58,8 +58,8 @@ npm run test:e2e:prod
 
 `.github/workflows/ci.yml` runs two Playwright jobs:
 
-- **Production Status E2E** runs `npm run test:e2e:prod` on every pull request and push.
-- **Playwright E2E** runs the full suite on pull requests into `master`, pushes to `master`, and manual runs (`api_ref` input, default `master`). The job provisions the API: it clones `ecommerce-store-api`, starts Postgres and Redis from its `docker-compose.yaml`, migrates, runs `npm run db:seed`, and starts the API in development mode with mock payment auto-complete and a raised global request limit (`THROTTLE_GLOBAL_LIMIT`; auth throttles are unchanged). Playwright then calls that API over HTTP. `CI Status Check` fails if this job does not pass on those runs. On failure, the traces and API log are uploaded as the `playwright-e2e-*` artifact.
+- **Production Status E2E** runs `npm run test:e2e:prod` on pull requests into `master`, on pull requests that change the Dockerfile, package files, `.nvmrc` or `next.config.*`, and on manual runs with `run_e2e_prod`.
+- **Playwright E2E** runs the full suite on pull requests into `master` and on manual runs with `run_e2e` (`api_ref` input, default `master`). Pushes to `master` no longer repeat it, because the release pull request already ran it. The job provisions the API: it clones `ecommerce-store-api`, starts Postgres and Redis from its `docker-compose.yaml`, migrates, runs `npm run db:seed`, and starts the API in development mode with mock payment auto-complete and a raised global request limit (`THROTTLE_GLOBAL_LIMIT`; auth throttles are unchanged). Playwright then calls that API over HTTP. `CI Status Check` fails if this job does not pass on a pull request into `master`. On failure, the traces and API log are uploaded as the `playwright-e2e-*` artifact.
 
 Both jobs cache `~/.cache/ms-playwright` on the lockfile, then run `npx playwright install --with-deps chromium` (a no-op for the browser zip when the cache hits; OS dependencies still install). `retries` is 1 in CI so `trace: 'on-first-retry'` actually records a trace.
 

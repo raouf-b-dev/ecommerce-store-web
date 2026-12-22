@@ -1,12 +1,19 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { reportClientError } from '@/lib/error-tracking/browser';
 
 type RouteErrorProps = {
+  error: Error & { digest?: string };
   retry: () => void;
 };
 
-export function RouteError({ retry }: RouteErrorProps) {
+export function RouteError({ error, retry }: RouteErrorProps) {
+  useEffect(() => {
+    void reportClientError(error, error.digest);
+  }, [error]);
+
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
