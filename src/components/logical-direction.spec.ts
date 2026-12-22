@@ -21,7 +21,7 @@ const sources = SHARED_DIRS.flatMap((dir) =>
 );
 
 const PHYSICAL_UTILITY =
-  /(?<![\w-])((?:[\w[\]&>=~+()*.:/%-]+?:)*)-?(?:left|right|ml|mr|pl|pr|scroll-ml|scroll-mr|text-left|text-right|border-l|border-r|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br|float-left|float-right)(?:-[\w./[\]%-]+)?(?![\w-])/g;
+  /(?<![\w-])((?:[\w[\]&>=~+()*.:/%-]+:)?)-?(?:left|right|ml|mr|pl|pr|scroll-ml|scroll-mr|text-left|text-right|border-l|border-r|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br|float-left|float-right)(?:-[\w./[\]%-]+)?(?![\w-])/g;
 
 /** Utility-like tokens inside string literals only, so prop names and code stay out. */
 function physicalUtilities(source: string): string[] {
@@ -54,6 +54,10 @@ describe('logical direction in shared components', () => {
         `className="border-r pl-4 focus:left-4 [&>svg]:right-2"`,
       ),
     ).toEqual(['border-r', 'pl-4', 'focus:left-4', '[&>svg]:right-2']);
+  });
+
+  it('stays fast on a long chain of variant separators', () => {
+    expect(physicalUtilities(`"${'%:'.repeat(32)}"`)).toEqual([]);
   });
 
   it('allows logical utilities, Radix side placement and plain words', () => {
