@@ -1,7 +1,12 @@
 declare global {
   interface Window {
     /** Set by /runtime-config.js (src/app/runtime-config.js/route.ts) before hydration. */
-    __STOREFRONT_CONFIG__?: { apiBaseUrl?: string };
+    __STOREFRONT_CONFIG__?: {
+      apiBaseUrl?: string;
+      sentryDsn?: string;
+      sentryEnvironment?: string;
+      sentryRelease?: string;
+    };
   }
 }
 

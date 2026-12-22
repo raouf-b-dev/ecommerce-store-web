@@ -95,6 +95,8 @@ docker run --rm -p 3100:3100 \
   ghcr.io/raouf-b-dev/ecommerce-store-web:0.8.0
 ```
 
+Error tracking with Sentry is off by default. Set `SENTRY_DSN` (and optionally `SENTRY_ENVIRONMENT` and `SENTRY_RELEASE`) on the container to report server request errors and browser errors. Events carry the stack, the route and the path without its query string; headers, cookies and user data stay out ([`src/lib/error-tracking/`](src/lib/error-tracking/)). Without a DSN the browser never downloads the SDK.
+
 For the full stack, use ecommerce-platform.
 
 ---

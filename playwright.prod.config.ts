@@ -14,7 +14,10 @@ const mockPreloadUrl = pathToFileURL(
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /product-production-status\.spec\.ts/,
+  testMatch: [
+    /product-production-status\.spec\.ts/,
+    /error-tracking-production\.spec\.ts/,
+  ],
   globalSetup: './e2e/browser-global-setup.ts',
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
@@ -39,6 +42,8 @@ export default defineConfig({
       NEXT_PUBLIC_API_BASE_URL: 'http://localhost:3000',
       NEXT_PUBLIC_ENABLE_MOCK: 'false',
       NODE_OPTIONS: `--import=${mockPreloadUrl}`,
+      // The specs answer this host in the browser; nothing leaves the machine.
+      SENTRY_DSN: 'https://key@sentry.invalid/1',
     },
   },
 });

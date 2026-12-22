@@ -57,6 +57,8 @@
   "homepage": "https://github.com/raouf-b-dev/ecommerce-store-web#readme",
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",
+    "@sentry/browser": "^11.28.0",
+    "@sentry/node": "^11.28.0",
     "@tanstack/react-query": "^5.108.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
