@@ -24,17 +24,23 @@ export function HorizontalScrollRow({
     if (!el) {
       return;
     }
+    // Right-to-left rows scroll from 0 toward negative scrollLeft values.
+    const rtl = el.closest('[dir]')?.getAttribute('dir') === 'rtl';
     const update = () => {
-      const start = el.scrollLeft > 1;
-      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      const offset = Math.abs(el.scrollLeft);
+      const start = offset > 1;
+      const end = offset + el.clientWidth < el.scrollWidth - 1;
       setEdges((prev) =>
         prev.start === start && prev.end === end ? prev : { start, end },
       );
     };
     const active = el.querySelector<HTMLElement>('[aria-current]');
     if (active) {
-      el.scrollLeft =
+      const centered =
         active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
+      el.scrollLeft = rtl
+        ? centered - (el.scrollWidth - el.clientWidth)
+        : centered;
     }
     update();
     el.addEventListener('scroll', update, { passive: true });
@@ -60,14 +66,14 @@ export function HorizontalScrollRow({
       <div
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-y-0 left-0 w-8 bg-linear-to-r from-background to-transparent transition-opacity',
+          'pointer-events-none absolute inset-y-0 start-0 w-8 bg-linear-to-r rtl:bg-linear-to-l from-background to-transparent transition-opacity',
           edges.start ? 'opacity-100' : 'opacity-0',
         )}
       />
       <div
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-background to-transparent transition-opacity',
+          'pointer-events-none absolute inset-y-0 end-0 w-8 bg-linear-to-l rtl:bg-linear-to-r from-background to-transparent transition-opacity',
           edges.end ? 'opacity-100' : 'opacity-0',
         )}
       />

@@ -56,6 +56,7 @@
   },
   "homepage": "https://github.com/raouf-b-dev/ecommerce-store-web#readme",
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
     "@hookform/resolvers": "^7.0.22",
     "@sentry/browser": "^11.28.0",
     "@sentry/node": "^11.28.0",

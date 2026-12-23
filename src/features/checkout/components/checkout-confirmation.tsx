@@ -18,7 +18,7 @@ import {
   CardFooter,
   CardHeader,
 } from '@/components/ui/card';
-import { StatusBadge } from '@/components/ui/status-badge';
+import { OrderStatusBadge } from '@/features/orders/components/order-status-badge';
 import { ProductImageFrame } from '@/components/media/product-image';
 import {
   formatDateTime,
@@ -119,7 +119,7 @@ export function CheckoutConfirmation({
           </div>
           <h1 className="text-2xl font-bold">Finalizing Your Order</h1>
           <div className="flex justify-center">
-            <StatusBadge status={order.status} />
+            <OrderStatusBadge status={order.status} />
           </div>
           <CardDescription className="text-base max-w-md mx-auto pt-2">
             We are confirming payment for order{' '}
@@ -168,7 +168,7 @@ export function CheckoutConfirmation({
             {confirmationHeading(order.status)}
           </h1>
           <div className="flex justify-center">
-            <StatusBadge status={order.status} />
+            <OrderStatusBadge status={order.status} />
           </div>
           <CardDescription className="text-base max-w-md mx-auto pt-2">
             {order.status === 'payment_failed' ? (
@@ -229,7 +229,7 @@ export function CheckoutConfirmation({
             {confirmationHeading(order.status)}
           </h1>
           <div className="flex justify-center pt-1">
-            <StatusBadge status={order.status} />
+            <OrderStatusBadge status={order.status} />
           </div>
           <CardDescription className="text-sm pt-1">
             Order{' '}
