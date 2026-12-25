@@ -1,6 +1,6 @@
 # ecommerce-store-web
 
-Customer storefront for `ecommerce-store-api`. Next.js 16 App Router (Cache Components, React Compiler, typed routes), React 19, TypeScript (strict), TanStack Query, React Hook Form + Zod, Tailwind v4 + shadcn/ui, `openapi-fetch`. Vitest + Testing Library, Playwright. Node.js 24 or newer (recommended: `.nvmrc`, currently 26). npm is pinned to 12.2.1 through `devEngines.packageManager` in `package.json` (no Node release bundles npm 12 yet; CI and the Dockerfile install it from there). Do not add a top-level `packageManager` field. New dependency install scripts need `allowScripts` (`npm install-scripts approve`).
+Customer storefront for `ecommerce-store-api`. Next.js 16 App Router (Cache Components, React Compiler, typed routes), React 19, TypeScript (strict), TanStack Query, React Hook Form + Zod, Tailwind v4 + shadcn/ui, `openapi-fetch`. Vitest + Testing Library, Playwright. Node.js 24 or newer (recommended: `.nvmrc`, currently 26). npm 11 or newer works locally; CI and the Dockerfile install npm 12.2.1 from `devEngines.packageManager` in `package.json` (no Node release bundles npm 12 yet). Do not add a top-level `packageManager` field. New dependency install scripts need `allowScripts` (`npm install-scripts approve`).
 
 ## Verify
 
