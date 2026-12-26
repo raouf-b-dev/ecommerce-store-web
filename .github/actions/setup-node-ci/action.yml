@@ -9,7 +9,7 @@ runs:
       with:
         node-version-file: .nvmrc
         # setup-node's npm cache (explicit, or automatic via devEngines) runs
-        # `npm config get cache` with the bundled npm, which fails devEngines.
+        # `npm config get cache` with the bundled npm, not the pinned one.
         # Keep it off; the npm cache is restored below with the pinned npm.
         package-manager-cache: false
 

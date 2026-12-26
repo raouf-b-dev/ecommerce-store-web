@@ -17,7 +17,7 @@ Do not push directly to `master` or `develop`. Force-pushes and branch deletion 
 
 ## Local setup
 
-Requires Node.js 24 or newer (the supported floor; `.nvmrc`, currently 26, is the recommended version) and npm 12.2.1 (pinned in `package.json` `devEngines`).
+Requires Node.js 24 or newer (the supported floor; `.nvmrc`, currently 26, is the recommended version) and npm 11 or newer.
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/ecommerce-store-web.git
@@ -41,9 +41,9 @@ npm run env:init
 
 ### npm version policy
 
-npm is pinned to one exact version through `devEngines.packageManager` in `package.json` (currently npm 12.2.1, `onFail: "error"`), so `npm ci`, `npm install`, and `npm run` fail on any other npm. `devEngines.runtime` (`node >=24.0.0`, `onFail: "error"`) keeps the Node guardrail, because npm 12 no longer enforces the root `engines.node` even with `engine-strict`. No Node.js release bundles npm 12 yet, so CI (`.github/actions/setup-node-ci`, with setup-node caching off and `actions/cache` restoring `~/.npm` instead, because setup-node runs the bundled npm in the repo) and the `Dockerfile` read that version from `package.json` and run `npm install -g npm@<version>` before installing dependencies. Locally, run `npm install -g npm@12.2.1` once (global installs ignore this repo's `devEngines`). There is no top-level `packageManager` field, so Corepack stays off. `engines.npm` stays the minimum supported range. npm 12 blocks dependency install scripts unless `allowScripts` in `package.json` allows them: approve new ones with `npm install-scripts approve`, then run `npm rebuild`. To bump npm, change `devEngines.packageManager.version` (CI and Docker follow it) and the version named in these docs. Revisit this pin (and drop the extra install step) once the Node LTS in `.nvmrc` bundles npm 12.
+`devEngines.packageManager` in `package.json` names the exact npm that CI and the `Dockerfile` install (currently npm 12.2.1). It is not a local requirement (`onFail: "ignore"`): any npm from `engines.npm` (`>=11.0.0`) works. `devEngines.runtime` (`node >=24.0.0`, `onFail: "error"`) keeps the Node guardrail, because npm 12 no longer enforces the root `engines.node` even with `engine-strict`. No Node.js release bundles npm 12 yet, so CI (`.github/actions/setup-node-ci`, with setup-node caching off and `actions/cache` restoring `~/.npm` instead, because setup-node runs the bundled npm in the repo) and the `Dockerfile` read that version from `package.json` and run `npm install -g npm@<version>` before installing dependencies. There is no top-level `packageManager` field, so Corepack stays off. `engines.npm` stays the minimum supported range. npm 12 blocks dependency install scripts unless `allowScripts` in `package.json` allows them (do not count on npm 11 for that): approve new ones with `npm install-scripts approve`, then run `npm rebuild`. To bump npm, change `devEngines.packageManager.version` (CI and Docker follow it) and the version named in these docs. Revisit this pin (and drop the extra install step) once the Node LTS in `.nvmrc` bundles npm 12.
 
-Hosting note: a host that installs with its own bundled npm (for example Vercel, which runs its default npm for `package-lock.json` projects) fails with `EBADDEVENGINES`. Set its install command to `npm install -g npm@12.2.1 && npm ci`.
+Hosting note: a host that installs with its own bundled npm (for example Vercel, which runs its default npm for `package-lock.json` projects) works when that npm is 11 or newer.
 
 Details: [README](README.md). Client rules: [`docs/API-INTEGRATION.md`](docs/API-INTEGRATION.md).
 
