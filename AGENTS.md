@@ -4,13 +4,13 @@ Customer storefront for `ecommerce-store-api`. Next.js 16 App Router (Cache Comp
 
 ## Verify
 
-`npm run verify` is the pre-PR command in your terminal (lint, typecheck, unit tests). Do not run it in this chat. Do not run a production build or `test:e2e` here either. The log stays in the transcript and every later step re-reads it. After routes, layouts, metadata, caching, or `next.config.ts`, the user runs `NEXT_PUBLIC_STOREFRONT_ORIGIN=https://storefront.test npm run build` (a production build rejects a missing or localhost origin; CI uses this value).
+`npm run verify` is the full gate, run once right before the merge into `develop`, in place of `check:agent` and never on top of it (lint, typecheck, unit tests). Do not run it in this chat unless the user asks. Do not run a production build or `test:e2e` here either. The log stays in the transcript and every later step re-reads it. After routes, layouts, metadata, caching, or `next.config.ts`, the user runs `NEXT_PUBLIC_STOREFRONT_ORIGIN=https://storefront.test npm run build` (a production build rejects a missing or localhost origin; CI uses this value).
 
-In this chat a passing command is one line. A failing command is the error block only. While iterating: `npx agent-run -- npx vitest run <path> --reporter=minimal`. Once before you stop: `npm run check:agent`. It covers uncommitted files and commits on this branch since `develop`. A docs-only diff skips the suite. Playwright (`npm run test:e2e`) needs a seeded live API: run it only when the user asks, and only for RSC routes or the shopper journey.
+In this chat a passing command is one line. A failing command is the error block only. While iterating: `npx agent-run -- npx vitest run <path> --reporter=minimal`. Once before you stop: `npm run check:agent`. It covers uncommitted files and commits on this branch since `develop`, or since the `epic/*` branch it was cut from. More than 30 changed code files run the whole unit suite. A docs-only diff skips the suite. Playwright (`npm run test:e2e`) needs a seeded live API: run it only when the user asks, and only for RSC routes or the shopper journey.
 
-`agent-check: ok` means those commands ran and passed. `agent-check: skipped` means nothing was proven (clean tree, or a wide diff). Do not run `npm test`, `npm run verify`, `test:e2e`, or a build directly.
+`check:agent: ok` means those commands ran and passed. `check:agent: skipped` means nothing was proven (nothing to check). Do not run `npm test`, `npm run verify`, `test:e2e`, or a build directly.
 
-In your final message give: what changed, the `agent-check:` line, and open risks or assumptions. Name `npm run verify` (and the build, when routes, layouts, metadata, caching, or `next.config.ts` changed) as the command the user runs. Do not paste a green log.
+In your final message give: what changed, the `check:agent:` line, and open risks or assumptions. Name `npm run verify` (and the build, when routes, layouts, metadata, caching, or `next.config.ts` changed) as the command the user runs. Do not paste a green log.
 
 ## Next.js docs
 
